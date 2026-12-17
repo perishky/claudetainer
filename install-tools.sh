@@ -15,8 +15,8 @@ apptainer exec --containall --cleanenv --workdir "$WORK_DIR" \
   -B "$REPO_DIR:/opt/repo:ro" \
   "$APP_DIR/container.sif" bash <<'END'
 [ -x /opt/app/venv/bin/python ] || python3 -m venv /opt/app/venv
-/opt/app/venv/bin/pip install -r /opt/repo/requirements.txt
+/opt/app/venv/bin/pip install -r /opt/app/requirements.txt
 
 mkdir -p /opt/app/R
-Rscript /opt/repo/install-r-packages.r
+Rscript /opt/app/install-r-packages.r
 END

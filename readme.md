@@ -35,17 +35,21 @@ bash run.sh [dir ...]
 Claude can access the current working directory
 and any additional directories given as arguments
 (but not your home directory or `/`).
-Git commits made in the container use the name and email
-from your global git configuration.
+Git commits made in the container use the name and email from your global git configuration.
+
+## Installing additional R/Python packages
+
+Additional R/Python packages can be installed 
+within the container as usual. 
+
+For Python, use pip from the command line.
+```
+$ pip install pandas
+```
+
+For R, use `install.packages()' when running R.
 
 ## Troubleshooting
-
-### Installing additional Python packages
-
-Python packages are installed in a virtual environment
-(`/opt/app/venv`) that is active in the container,
-so additional packages can be installed with pip,
-e.g. `pip install ipython`.
 
 ### `ERROR  : Installation issue: starter-suid doesn't have setuid bit set`
 
