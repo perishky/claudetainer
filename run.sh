@@ -49,4 +49,4 @@ APPTAINERENV_CLAUDE_CODE_OAUTH_TOKEN=$(cat "$TOKEN_FILE") \
 apptainer exec --containall --cleanenv --workdir "$APP_DIR/tmp" \
   --home "$APP_DIR/home:/home/$NAME" \
   --cwd "$WD" -B "$APP_DIR/packages:/opt/app" "${BINDS[@]}" \
-  "$APP_DIR/container.sif" claude
+  "$APP_DIR/container.sif" bash -i
