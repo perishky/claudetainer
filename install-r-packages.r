@@ -1,3 +1,5 @@
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
 cran_packages = c(
   "BiocManager",
   "coin",
@@ -8,7 +10,6 @@ cran_packages = c(
   "e1071",
   "Cairo",
   "easyPubMed",
-  "ess",
   "GGally",
   "ggplot2",
   "glmnet",
@@ -44,16 +45,17 @@ bioc_packages = c(
   "IlluminaHumanMethylationEPICanno.ilm10b4.hg19",
   "IlluminaHumanMethylationEPICv2anno.20a1.hg38")
 
+## names are package names, values are github repositories
 git_packages = c(
-  "mlr-org/mlr3extralearners@*release",
-  "yousefi138/geograbi",
-  "perishky/eval.save",
-  "perishky/r_jive",
-  "perishky/meffonym",
-  "perishky/ewaff",
-  "perishky/dmrff",
-  "perishky/meffil",
-  "jhrcook/mustashe")
+  mlr3extralearners = "mlr-org/mlr3extralearners@*release",
+  geograbi = "yousefi138/geograbi",
+  eval.save = "perishky/eval.save",
+  ajive = "perishky/r_jive",
+  meffonym = "perishky/meffonym",
+  ewaff = "perishky/ewaff",
+  dmrff = "perishky/dmrff",
+  meffil = "perishky/meffil",
+  mustashe = "jhrcook/mustashe")
 
 installed_packages = rownames(installed.packages())
 
@@ -71,14 +73,16 @@ for (pkg in bioc_packages) {
   }
 }
 
-for (repo in git_packages) {
-  pkg = remotes::github_remote(repo)$repo
+for (pkg in names(git_packages)) {
   if (!pkg %in% installed_packages) {
-    remotes::install_github(repo)
+    remotes::install_github(git_packages[[pkg]], upgrade = "never")
     installed_packages = rownames(installed.packages())
   }
 }
 
-
-
-
+missing = setdiff(c(cran_packages, bioc_packages, names(git_packages)),
+                  rownames(installed.packages()))
+if (length(missing) > 0) {
+  message("Failed to install: ", paste(missing, collapse = ", "))
+  quit(status = 1)
+}

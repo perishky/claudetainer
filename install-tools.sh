@@ -1,16 +1,22 @@
 #!/bin/bash
 
-EXT_BASE=\$(dirname \$(realpath \$0))
+REPO_DIR=$(dirname "$(realpath "$0")")
 
 set -a
-. $EXT_BASE/config.env
+. "$REPO_DIR/config.env"
 set +a
 
-apptainer exec -B $EXT_BASE:$BASE $EXT_BASE/container.sif bash <<'EOF'
-mkdir -p \$PYTHON_DIR
-pip3 install --target \$PYTHON_DIR -r requirements.txt
+## temporary home and /tmp for the install, isolated from the host's
+WORK_DIR=$(mktemp -d "$APP_DIR/install-tmp.XXXXXX")
+trap 'rm -rf "$WORK_DIR"' EXIT
 
-mkdir -p \$R_DIR
-export R_LIBS_USER=\$R_DIR
-Rscript install-r-packages.r
-EOF
+apptainer exec --containall --cleanenv --workdir "$WORK_DIR" \
+  -B "$APP_DIR/packages:/opt/app" \
+  -B "$REPO_DIR:/opt/repo:ro" \
+  "$APP_DIR/container.sif" bash <<'END'
+[ -x /opt/app/venv/bin/python ] || python3 -m venv /opt/app/venv
+/opt/app/venv/bin/pip install -r /opt/repo/requirements.txt
+
+mkdir -p /opt/app/R
+Rscript /opt/repo/install-r-packages.r
+END

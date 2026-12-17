@@ -1,13 +1,12 @@
 #!/bin/bash
 
-EXT_BASE=\$(dirname \$(realpath \$0))
+REPO_DIR=$(dirname "$(realpath "$0")")
 
 set -a
-. $EXT_BASE/config.env
+. "$REPO_DIR/config.env"
 set +a
 
-mkdir -p $CONFIG_DIR
+mkdir -p "$CONFIG_DIR" "$APP_DIR/home" "$APP_DIR/packages"
 
-cd $EXT_BASE; apptainer build container.sif container.def
-
-
+cd "$REPO_DIR"
+apptainer build --force "$APP_DIR/container.sif" container.def

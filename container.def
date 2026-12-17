@@ -9,8 +9,7 @@ From: ubuntu:24.04
     . /opt/config.env
     set +a
 
-    mkdir -p $PYTHON_DIR
-    mkdir -p $R_DIR
+    mkdir -p /opt/app
 
     # install linux libraries
     apt-get update -y
@@ -23,14 +22,14 @@ From: ubuntu:24.04
         gnupg \
         htop \
         less \
-	libcairo2 \
-	libcairo2-dev \
-	libcurl4-openssl-dev \
-	libdbus-glib-1-dev \
-	libfontconfig1-dev \
+	    libcairo2 \
+	    libcairo2-dev \
+	    libcurl4-openssl-dev \
+	    libdbus-glib-1-dev \
+	    libfontconfig1-dev \
         libfribidi-dev \
         libfreetype6-dev \
-	libgirepository1.0-dev \
+	    libgirepository1.0-dev \
         libharfbuzz-dev \
         libjpeg-dev \
         libpng-dev \
@@ -39,15 +38,15 @@ From: ubuntu:24.04
         libxml2-dev \
         lsb-release \
         man-db \
-	nscd \
-	openssh-client \
-	pandoc \
+	    nscd \
+	    openssh-client \
+	    pandoc \
         pkg-config \
-	ripgrep \
+	    ripgrep \
         software-properties-common \
-	sudo \
+	    sudo \
         tree \
-	virtualenv \
+	    virtualenv \
         vim \
         wget
 	
@@ -72,12 +71,11 @@ From: ubuntu:24.04
     apt-get update -y
     apt-get install -y r-base r-base-dev
 
-    ## install npm and Node.js for copilot
-    apt-get install -y npm nodejs
-
-    ## install claude code
+    ## install claude code (native installer puts it in /root, so copy it out)
     apt-get install -y jq bubblewrap socat
-    npm install -g "@anthropic-ai/claude-code@${CLAUDE_CODE_VERSION:-latest}"
+    curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CODE_VERSION:-latest}"
+    install -m 755 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude
+    rm -rf /root/.local/bin/claude /root/.local/share/claude
     
     # clean up
     apt-get autoremove -y
@@ -90,23 +88,18 @@ From: ubuntu:24.04
         . /opt/config.env
         set +a
     fi
-    export LC_ALL=C
+    export LC_ALL=C.UTF-8
     ## needed for python
-    export PYTHONPATH="$PYTHON_DIR"
-    export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:$PYTHONPATH/bin
+    export VIRTUAL_ENV=/opt/app/venv
+    export PATH=$VIRTUAL_ENV/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
     ## needed for R
-    export R_LIBS_USER="$R_DIR"
+    export R_LIBS_USER="/opt/app/R"
     export R_LIBS="$R_LIBS_USER"
     ## needed for quarto
     export XDG_CACHE_HOME=/tmp/xdg_cache_home
     export XDG_DATA_HOME=/tmp/xdg_data_home
     export XDG_RUNTIME_DIR=/tmp/xdg_runtime_home
  
-%runscript
-    mkdir -p $R_LIBS_USER
-    mkdir -p $PYTHONPATH
-    exec bash -i
-    
 %labels
     Author Matthew Suderman
     Version v1.0
