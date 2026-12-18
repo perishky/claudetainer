@@ -26,6 +26,9 @@ bash install-tools.sh
 
 ## Authenticate
 
+Generate a token from an existing Claude installation, 
+and then save it for authentication later.
+
 ```
 claude setup-token
 bash save-token.sh 
@@ -49,10 +52,8 @@ Git commits made in the container use the name and email from your global git co
 
 Each project gets its own home directory and `/tmp`, so settings,
 shell history and temporary files made in one project
-never reach another. A project is the git repository containing
-the current directory, or the current directory if it is not in one.
-They are kept in `~/.local/share/claudetainer/projects/<name>-<hash>`,
-outside any directory Claude can access.
+never reach another. A project is the current directory.
+They are kept in `~/.local/share/claudetainer/projects/<name>-<hash>`.
 
 A new project's home starts as a copy of
 `~/.local/share/claudetainer/home-template`.
@@ -66,13 +67,28 @@ To delete the home and `/tmp` of projects whose directories no longer exist:
 bash clean.sh
 ```
 
-## Network sandbox
+## How the sandboxing works
 
-Claude Code's own sandbox runs inside the container,
-so commands Claude runs can reach only the domains listed in
-`managed-settings.json` (Claude asks before using any other domain).
-The file is copied into the image as Claude Code's managed settings,
-which Claude cannot change; rerun `bash install.sh` after editing it.
+Two sandboxes are layered, each covering what the other does not.
+
+**The apptainer container** limits what Claude
+can see on disk, i.e. the directories described above,
+the per-project home and `/tmp`, and the package directory
+(read-only except in install mode).
+It also hides the host's processes and environment variables.
+It does not limit the network.
+
+**Claude Code's own sandbox** runs inside the container
+and confines each Bash command Claude runs.
+Such commands can reach only the domains listed in
+`managed-settings.json`.
+They also cannot change Claude's settings files
+or run outside the sandbox.
+`managed-settings.json` is copied read-only 
+into the image as Claude Code's
+managed settings. 
+It can be changed only by editing it and rerunning 
+`bash install.sh`.
 
 ## Installing packages
 
@@ -100,7 +116,7 @@ After editing either file, rerun the following (already installed packages are s
 bash install-tools.sh
 ```
 
-### Ad hoc installs
+### Ad hoc package installs
 
 The package directory is read-only in normal runs,
 so neither you nor Claude can install packages there.
@@ -110,16 +126,16 @@ To install packages by hand, start the container in install mode:
 bash run.sh --install [dir ...]
 ```
 
-This gives a shell in which the package directory is writable
-and Claude is disabled: the token is not passed in and the
-`claude` command only prints an error. The shell also uses a
-temporary copy of the home template rather than the project's home,
-which Claude could have changed.
-In it, install Python packages with `pip install`
-and R packages with `install.packages()`, `BiocManager::install()`
-or `remotes::install_github()`.
-They are available in later normal runs.
-To keep a record of them, add them to `requirements.txt` or `r-packages.csv` as well.
+This provides a shell in which the package directory is writable
+and the `claude` command only prints an error. 
+
+In it, Python packages can be installed with `pip install`
+and R packages within R as usual.
+Any installed packages will be available in later normal runs.
+
+Packages can be added to
+`requirements.txt` or `r-packages.csv` to ensure 
+inclusion with later installations.
 
 ## Troubleshooting
 
@@ -132,3 +148,14 @@ then apptainer may need the `--fakeroot` option to run successfully.
 apptainer exec --fakeroot -B ... 
 ```
 
+### Claude Code refuses to start because the sandbox is unavailable
+
+Claude Code's sandbox needs the host to allow unprivileged user namespaces which some systems (e.g. some HPC clusters) disable.
+To check, run this on the host; it should print `ok`:
+
+```
+unshare --user --map-root-user --mount true && echo ok
+```
+
+Removing the sandbox settings from `managed-settings.json` would let
+Claude start, but Bash commands could then reach any network address.
