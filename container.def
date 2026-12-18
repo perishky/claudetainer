@@ -3,6 +3,7 @@ From: ubuntu:24.04
 
 %files
     config.env /opt/config.env
+    managed-settings.json /etc/claude-code/managed-settings.json
 
 %post
     set -a
@@ -76,6 +77,7 @@ From: ubuntu:24.04
     curl -fsSL https://claude.ai/install.sh | bash -s "${CLAUDE_CODE_VERSION:-latest}"
     install -m 755 "$(readlink -f /root/.local/bin/claude)" /usr/local/bin/claude
     rm -rf /root/.local/bin/claude /root/.local/share/claude
+    chmod 644 /etc/claude-code/managed-settings.json
     
     # clean up
     apt-get autoremove -y
