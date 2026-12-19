@@ -19,10 +19,9 @@ if (length(args) > 0) {
 }
 
 packages = read.csv(csv_file, colClasses = "character", strip.white = TRUE)
-if (ncol(packages) < 2)
-  stop("'", csv_file, "' must have two columns: package and source")
-packages = packages[, 1:2]
-colnames(packages) = c("package", "source")
+if (ncol(packages) < 3
+  || !identical(colnames(packages), c("package", "source", "version")))
+  stop("'", csv_file, "' must have three columns: package, source and version")
 packages = packages[packages$package != "", ]
 
 packages$type = ifelse(tolower(packages$source) == "cran", "cran",
@@ -48,12 +47,17 @@ if (any(packages$type == "github") && !is_installed("remotes"))
 
 for (i in seq_len(nrow(packages))) {
   pkg = packages$package[i]
+  version = packages$version[i]
   if (is_installed(pkg))
     next
+  tryCatch({
   switch(packages$type[i],
-    cran = install.packages(pkg),
+    cran = ifelse(version=="", install.packages(pkg), remotes::install_version(pkg, version=version)),
     bioconductor = BiocManager::install(pkg, update = FALSE, ask = FALSE),
     github = remotes::install_github(packages$source[i], upgrade = "never"))
+  }, error=function(e) {
+    warning(e)
+  })
 }
 
 missing = packages$package[!sapply(packages$package, is_installed)]

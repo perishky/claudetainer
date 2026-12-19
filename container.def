@@ -18,6 +18,7 @@ From: ubuntu:24.04
         apt-transport-https \
         build-essential \
         ca-certificates \
+	cmake \
         curl \
         git \
         gnupg \
@@ -36,6 +37,7 @@ From: ubuntu:24.04
         libpng-dev \
         libssl-dev \
         libtiff5-dev \
+	libuv1-dev \
         libxml2-dev \
         lsb-release \
         man-db \
