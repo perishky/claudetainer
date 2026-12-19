@@ -29,6 +29,10 @@ bash install-tools.sh
 Generate a token from an existing Claude installation, 
 and then save it for authentication later.
 
+> This requires a working version of claude code.
+> Installation instructions can be found here:
+> https://code.claude.com/docs/en/overview
+
 ```
 claude setup-token
 bash save-token.sh 
