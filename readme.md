@@ -163,3 +163,9 @@ unshare --user --map-root-user --mount true && echo ok
 
 Removing the sandbox settings from `managed-settings.json` would let
 Claude start, but Bash commands could then reach any network address.
+
+### Copy from and paste to Claude Code
+
+Mouse functions require holding the `Shift` key.
+
+Paste is available via `Ctrl+Shift+v`. 
